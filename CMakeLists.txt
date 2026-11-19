@@ -32,6 +32,7 @@ add_executable(ventblower
     User/bsp/adc/adc.c
     User/bsp/blower_vcm/blower_vcm.c
     User/bsp/eeprom/m24512r.c
+    User/bsp/gpio/gpio.c
     User/bsp/hall/hall.c
     User/bsp/pwm/pwm.c
     User/bsp/uart/uart.c
@@ -66,6 +67,7 @@ target_include_directories(ventblower PRIVATE
     User/bsp/adc
     User/bsp/blower_vcm
     User/bsp/eeprom
+    User/bsp/gpio
     User/bsp/hall
     User/bsp/pwm
     User/bsp/uart

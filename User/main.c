@@ -16,6 +16,7 @@
 #include "bspdebug.h"
 #include "drvCurrent.h"
 #include "drvCurrentDebug.h"
+#include "gpio.h"
 #include "hall.h"
 #include "pwm.h"
 
@@ -44,6 +45,8 @@ int main(void)
     drvCurrentInit();
     pwmInit();
     hallInit();
+    /* After pwmInit(): PE15 (blower 26 V) is shared and pwmInit() drives it low. */
+    gpioOutInit();
 
     /* Never start a partially wired system; the failure is logged by the task manager. */
     if (WorkerTasksRegister()) {

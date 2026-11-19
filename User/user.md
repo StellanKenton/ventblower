@@ -4,7 +4,7 @@ ventblower 是从 ventcore 拆出的风机（blower）控制工程，保留 GD32
 
 | 路径 | 职责 |
 |---|---|
-| `main.c` | 初始化日志、注册控制台命令、初始化 ADC/PWM/霍尔、注册 worker tasks 并启动调度器 |
+| `main.c` | 初始化日志、注册控制台命令、初始化 ADC/PWM/霍尔、按枚举顺序拉高电源使能引脚、注册 worker tasks 并启动调度器 |
 | `gd32f4xx_libopt.h` | GD32F4xx 标准外设库头文件选择 |
 | `app/system/taskmanager.*` | 通过 `WorkerTasksRegister()` 创建 defaultTask、CommTask、SysTask、MotorTask、ProtectTask；全部任务使用绝对周期 `DelayUntil`，defaultTask 每 10 ms 调用 `consoleProcess()` 处理控制台输入，CommTask 每 5 ms 接收 Core 控制帧并回传转速反馈；MotorTask（优先级 22，1 ms）预留给速度环与电机状态机，ProtectTask（优先级 23，2 ms）预留给 VBUS/NTC/堵转/通信超时保护，目前均为空循环；FOC 电流环仍在 ADC 中断中执行；`taskManagerShowStats()` 打印各任务栈和堆的最低余量 |
 | `app/system/sysdebug.*` | 注册 `reboot`、`time`、`log`、`task`、`help` 控制台命令；`task` 打印各任务栈最小余量和堆最小余量；`reboot` 先用 `consoleDrain()` 等最后几行发完再复位，`log` 打印各日志链路的丢行数 |
@@ -14,6 +14,7 @@ ventblower 是从 ventcore 拆出的风机（blower）控制工程，保留 GD32
 | `bsp/hall/hall.*` | TIMER3 霍尔接口：A/B/C = PD12/PD13/PD14（AF2，上拉，约 2 µs 滤波）；每个霍尔边沿捕获边沿间隔并重启计数（1 µs/tick），65.5 ms 无边沿判定堵转；`hallStateGet()` 读三位状态，`hallPeriodGet()` 读边沿间隔（0 = 堵转/未测得），`hallElapsedGet()` 读距上次边沿时间供角度插值；TIMER3 中断优先级 2 |
 | `bsp/blower_vcm/blower_vcm.*` | 风机侧（从机）：UART4（板级 VCM UART5，PC12/PD2）230400 8N1，DMA0 循环接收 Core 的控制帧（`0x01`：模式、目标值、VCM 饱和），每 10 ms 经 DMA 发送一帧转速反馈（`0x02`：0.1 rps 转速、饱和标志）；100 ms 未收到有效控制帧即判定断连，由上层停机；提供通信统计。与 ventcore 的主机侧同名模块角色相反，两边各自维护 |
 | `bsp/bspdebug.*` | 注册 `bsp` 控制台调试命令；支持 ADC 原始值（三相电流/VBUS/NTC），`bsp blower stats` 查看 Core 控制与通信诊断，`bsp blower speed` 手动设置回传转速 |
+| `bsp/gpio/gpio.*` | 板级电源/阀门使能输出，按 `E_GPIO_OUT_SIGNAL` 索引（PB3、PC6、PC7、PD7、PD1、PD0、PE5、PE4、PB15、PE15、PB6，推挽 2 MHz）；`gpioOutInit()` 在 `main.c` 中于 `pwmInit()`/`hallInit()` 之后、注册任务之前调用，按枚举顺序逐个拉高全部引脚；PE15 与 `pwmPowerSet()` 共用，因此必须放在 `pwmInit()` 之后；`gpioOutSet()` 单独控制某一路 |
 | `bsp/eeprom/m24512r.*` | 使用 PD10/PD11 软件 I2C 访问 M24512-R，提供跨页写入和任意字节读取 |
 | `module/rtos/rtos.*` | 项目层任务、调度、固定周期 `DelayUntil`、tick、临界区接口，以及栈/堆最低余量查询 |
 | `module/rtos/portrtos.*` | FreeRTOS 原生接口绑定；栈溢出钩子把任务名记到 `gPortRtosOverflowTaskName` 后关中断停机，用调试器查看 |
