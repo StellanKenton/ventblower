@@ -14,6 +14,7 @@
 #include "blower_vcm.h"
 #include "console.h"
 #include "log.h"
+#include "mcmlink.h"
 #include "rtos.h"
 
 static const char *const gTaskManagerTag = "taskManager";
@@ -88,7 +89,7 @@ static void defaultTask(void *argument)
     }
 }
 
-/** Service the Core link (control parse and periodic speed feedback). */
+/** Service the Core link (control parse, speed feedback) and the MCM link (heartbeat, upgrade commands). */
 static void commTask(void *argument)
 {
     uint32_t lPreviousWakeMs;
@@ -99,10 +100,12 @@ static void commTask(void *argument)
     } else {
         LOG_I(gTaskManagerTag, "blower VCM ready");
     }
+    mcmLinkInit();
     lPreviousWakeMs = repRtosGetTickMs();
 
     for (;;) {
         (void)blowerVcmProcess(repRtosGetTickMs());
+        mcmLinkProcess(repRtosGetTickMs());
         (void)repRtosTaskDelayUntilMs(&lPreviousWakeMs, COMM_TASK_INTERVAL_MS);
     }
 }

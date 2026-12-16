@@ -89,6 +89,10 @@ void pwmOutputSet(bool enable) {
     timer_primary_output_config(TIMER0, enable ? ENABLE : DISABLE);
 }
 
+bool pwmOutputIsOn(void) {
+    return (TIMER_CCHP(TIMER0) & TIMER_CCHP_POEN) != 0U;
+}
+
 void pwmDutySet(uint16_t u, uint16_t v, uint16_t w) {
     TIMER_CH0CV(TIMER0) = (u > PWM_PERIOD) ? PWM_PERIOD : u;
     TIMER_CH1CV(TIMER0) = (v > PWM_PERIOD) ? PWM_PERIOD : v;

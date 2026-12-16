@@ -27,17 +27,22 @@ set(FREERTOS_SOURCES
 add_executable(ventblower
     User/main.c
     User/app/system/sysdebug.c
+    User/app/mcmlink/mcmlink.c
     User/app/system/taskmanager.c
     User/bsp/bspdebug.c
     User/bsp/adc/adc.c
     User/bsp/blower_vcm/blower_vcm.c
     User/bsp/eeprom/m24512r.c
+    User/bsp/flash/flash.c
     User/bsp/gpio/gpio.c
     User/bsp/hall/hall.c
     User/bsp/pwm/pwm.c
     User/bsp/uart/uart.c
     User/driver/current/drvCurrent.c
     User/driver/current/drvCurrentDebug.c
+    User/module/crc/crc.c
+    User/module/flag/flag.c
+    User/module/flag/portflag.c
     User/module/log/console.c
     User/module/log/log.c
     User/module/log/portlog.c
@@ -53,6 +58,7 @@ add_executable(ventblower
     Firmware/GD32F4xx_standard_peripheral/Source/gd32f4xx_adc.c
     Firmware/GD32F4xx_standard_peripheral/Source/gd32f4xx_dbg.c
     Firmware/GD32F4xx_standard_peripheral/Source/gd32f4xx_dma.c
+    Firmware/GD32F4xx_standard_peripheral/Source/gd32f4xx_fmc.c
     Firmware/GD32F4xx_standard_peripheral/Source/gd32f4xx_gpio.c
     Firmware/GD32F4xx_standard_peripheral/Source/gd32f4xx_i2c.c
     Firmware/GD32F4xx_standard_peripheral/Source/gd32f4xx_rcu.c
@@ -62,16 +68,20 @@ add_executable(ventblower
 
 target_include_directories(ventblower PRIVATE
     User
+    User/app/mcmlink
     User/app/system
     User/bsp
     User/bsp/adc
     User/bsp/blower_vcm
     User/bsp/eeprom
+    User/bsp/flash
     User/bsp/gpio
     User/bsp/hall
     User/bsp/pwm
     User/bsp/uart
     User/driver/current
+    User/module/crc
+    User/module/flag
     User/module/log
     User/module/log/SEGGER
     User/module/rtos

@@ -44,6 +44,8 @@ void pwmInit(void);
  * @note Callable from task or ISR context.
  */
 void pwmOutputSet(bool enable);
+/** True while the six gate outputs are enabled (TIMER0 POEN). */
+bool pwmOutputIsOn(void);
 
 /**
  * @brief Load phase compare values for the next PWM update.
