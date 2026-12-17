@@ -22,11 +22,14 @@ static uint32_t gFlagPage = FLAG_PORT_PAGE_B;       /* page holding gFlagRec; B 
 /* Take the record of the page when it is valid and newer than the cached one. */
 static void flagLoadPage(uint32_t page)
 {
-    const stFlagRec *lRec = (const stFlagRec *)page;
+    stFlagRec lRec;
 
-    if ((lRec->magic == FLAG_MAGIC) && (lRec->recCrc == crc32Calc(lRec, FLAG_REC_CRC_LEN)) &&
-        (lRec->seq > gFlagRec.seq)) {
-        (void)memcpy(&gFlagRec, lRec, sizeof(gFlagRec));
+    /* Copy once and check only the copy: a page cut off in an erase or program can hold bits that read
+       differently each time, so checking the flash and then copying it again could keep data the CRC never saw. */
+    (void)memcpy(&lRec, (const void *)page, sizeof(lRec));
+    if ((lRec.magic == FLAG_MAGIC) && (lRec.recCrc == crc32Calc(&lRec, FLAG_REC_CRC_LEN)) &&
+        (lRec.seq > gFlagRec.seq)) {
+        (void)memcpy(&gFlagRec, &lRec, sizeof(gFlagRec));
         gFlagPage = page;
     }
 }
